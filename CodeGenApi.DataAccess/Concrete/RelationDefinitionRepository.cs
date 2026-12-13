@@ -41,10 +41,12 @@ public class RelationDefinitionRepository : IRelationDefinitionRepository
         return _context.RELATION_DEFINITION.FirstOrDefaultAsync(r => r.ID == id);
     }
 
-    public Task<bool> ExistsAsync(int principalEntityId, int dependentEntityId)
+    public Task<List<RELATION_DEFINITION>> GetBetweenAsync(int firstEntityId, int secondEntityId)
     {
-        return _context.RELATION_DEFINITION.AnyAsync(r =>
-            r.PRINCIPALENTITYID == principalEntityId && r.DEPENDENTENTITYID == dependentEntityId);
+        return WithEntities()
+            .Where(r => (r.PRINCIPALENTITYID == firstEntityId && r.DEPENDENTENTITYID == secondEntityId) ||
+                        (r.PRINCIPALENTITYID == secondEntityId && r.DEPENDENTENTITYID == firstEntityId))
+            .ToListAsync();
     }
 
     public async Task AddAsync(RELATION_DEFINITION relation)

@@ -10,15 +10,16 @@ public interface IRelationDefinitionRepository
     /// <summary>Bir projenin ilişkilerini iki taraftaki varlıklarla birlikte getirir.</summary>
     Task<List<RELATION_DEFINITION>> GetByProjectIdAsync(int projectId);
 
-    /// <summary>Bir varlığın "çok" taraf olduğu ilişkileri getirir (yabancı anahtar adlarını bulmak için).</summary>
+    /// <summary>Bir varlığın Dependent taraf olduğu ilişkileri getirir (eklenen üye adlarını bulmak için).</summary>
     Task<List<RELATION_DEFINITION>> GetByDependentEntityIdAsync(int dependentEntityId);
 
-    /// <summary>Bir varlığın "bir" taraf olduğu ilişkileri getirir (koleksiyon adlarını bulmak için).</summary>
+    /// <summary>Bir varlığın Principal taraf olduğu ilişkileri getirir (eklenen üye adlarını bulmak için).</summary>
     Task<List<RELATION_DEFINITION>> GetByPrincipalEntityIdAsync(int principalEntityId);
 
     Task<RELATION_DEFINITION?> GetByIdAsync(int id);
 
-    Task<bool> ExistsAsync(int principalEntityId, int dependentEntityId);
+    /// <summary>İki varlık arasındaki ilişkileri, yönüne bakmadan getirir.</summary>
+    Task<List<RELATION_DEFINITION>> GetBetweenAsync(int firstEntityId, int secondEntityId);
 
     Task AddAsync(RELATION_DEFINITION relation);
 

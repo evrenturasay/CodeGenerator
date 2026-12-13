@@ -1,5 +1,6 @@
 using System.Text;
 using CodeGenApi.Business.Interfaces;
+using CodeGenApi.Common.Enum;
 
 namespace CodeGenApi.Business.Concrete;
 
@@ -72,6 +73,30 @@ public class NamingConventionService : INamingConventionService
     }
 
     public string ToForeignKeyName(string principalEntityName) => principalEntityName + "Id";
+
+    public string ToJoinTableName(string principalEntityName, string dependentEntityName) =>
+        principalEntityName + Pluralize(dependentEntityName);
+
+    public IReadOnlyList<string> GetRelationMemberNames(
+        RelationType relationType, string principalEntityName, string dependentEntityName, bool principalSide)
+    {
+        return (relationType, principalSide) switch
+        {
+            // "Bir" taraf: koleksiyon (Category.Products) veya tekil navigation (User.Profile).
+            (RelationType.OneToMany, true) => [Pluralize(dependentEntityName)],
+            (RelationType.OneToOne, true) => [dependentEntityName],
+
+            // Yabancı anahtarın bulunduğu taraf: Product.CategoryId + Product.Category.
+            (RelationType.OneToMany or RelationType.OneToOne, false) =>
+                [ToForeignKeyName(principalEntityName), principalEntityName],
+
+            // Çoka-çok: iki tarafta da karşı tarafın koleksiyonu (Student.Courses, Course.Students).
+            (RelationType.ManyToMany, true) => [Pluralize(dependentEntityName)],
+            (RelationType.ManyToMany, false) => [Pluralize(principalEntityName)],
+
+            _ => throw new ArgumentOutOfRangeException(nameof(relationType), relationType, null)
+        };
+    }
 
     /// <summary>Türkçe karakterleri ASCII'ye çevirir ve harf/rakam dışındaki karakterlerden böler.</summary>
     private static IEnumerable<string> SplitWords(string text)

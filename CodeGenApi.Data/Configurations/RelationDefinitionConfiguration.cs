@@ -10,6 +10,9 @@ public class RelationDefinitionConfiguration : IEntityTypeConfiguration<RELATION
     {
         builder.ToTable("relation_definition");
 
+        // Enum okunabilir olsun diye metin olarak saklanır ("OneToMany", "OneToOne", "ManyToMany").
+        builder.Property(r => r.RELATIONTYPE).HasConversion<string>().HasMaxLength(20).IsRequired();
+
         // Bir varlık silinince ona bağlı ilişkiler de silinir.
         builder.HasOne(r => r.PRINCIPALENTITY)
             .WithMany()

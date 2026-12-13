@@ -54,19 +54,26 @@ export interface CreatePropertyDefinitionRequest {
 
 export type UpdatePropertyDefinitionRequest = CreatePropertyDefinitionRequest;
 
+export type RelationType = "OneToMany" | "OneToOne" | "ManyToMany";
+
 export interface RelationDefinitionDto {
     id: number;
     projectId: number;
+    relationType: RelationType;
     principalEntityId: number;
     principalEntityName: string;
     dependentEntityId: number;
     dependentEntityName: string;
-    foreignKeyName: string;
+    // 1-N ve 1-1'de dolu; N-N'de null.
+    foreignKeyName: string | null;
+    // Yalnızca N-N'de dolu.
+    joinTableName: string | null;
 }
 
 export interface CreateRelationDefinitionRequest {
     principalEntityId: number;
     dependentEntityId: number;
+    relationType: RelationType;
 }
 
 export interface GeneratedFile {

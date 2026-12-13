@@ -132,6 +132,16 @@ public class ControllerGenerator : IControllerGenerator
         {
             w.Line($"item.{collection.DependentPluralName}.Clear();");
         }
+
+        foreach (var reference in entity.References)
+        {
+            w.Line($"item.{reference.DependentEntityName} = null;");
+        }
+
+        foreach (var navigation in entity.ManyToManyNavigations)
+        {
+            w.Line($"item.{navigation.PropertyName}.Clear();");
+        }
     }
 
     private static void WriteSave(CodeWriter w)

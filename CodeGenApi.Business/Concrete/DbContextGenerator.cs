@@ -43,6 +43,12 @@ public class DbContextGenerator : IDbContextGenerator
             WriteEntityConfiguration(w, model.Entities[i]);
         }
 
+        foreach (var joinTable in model.JoinTables)
+        {
+            w.Line();
+            WriteManyToManyConfiguration(w, joinTable);
+        }
+
         w.CloseBlock()
          .CloseBlock();
 
@@ -68,13 +74,47 @@ public class DbContextGenerator : IDbContextGenerator
         foreach (var foreignKey in entity.ForeignKeys)
         {
             w.Line($"entity.HasOne(e => e.{foreignKey.PrincipalEntityName})")
-             .Indent()
-             .Line($".WithMany(p => p.{entity.PluralName})")
-             .Line($".HasForeignKey(e => e.{foreignKey.PropertyName})")
-             .Line(".OnDelete(DeleteBehavior.Cascade);")
+             .Indent();
+
+            if (foreignKey.IsOneToOne)
+            {
+                // Bire-bir: karşı tarafta tekil navigation; EF Core yabancı anahtara benzersiz indeks koyar.
+                w.Line($".WithOne(p => p.{entity.Name})")
+                 .Line($".HasForeignKey<{entity.Name}>(e => e.{foreignKey.PropertyName})");
+            }
+            else
+            {
+                w.Line($".WithMany(p => p.{entity.PluralName})")
+                 .Line($".HasForeignKey(e => e.{foreignKey.PropertyName})");
+            }
+
+            w.Line(".OnDelete(DeleteBehavior.Cascade);")
              .Unindent();
         }
 
         w.CloseBlock("});");
+    }
+
+    /// <summary>
+    /// Çoka-çok ilişki: ara tablonun adı ve kolonları açıkça verilir; böylece schema.sql ile birebir aynı olur.
+    /// </summary>
+    private static void WriteManyToManyConfiguration(CodeWriter w, JoinTableModel join)
+    {
+        w.Line($"modelBuilder.Entity<{join.LeftEntityName}>()")
+         .Indent()
+         .Line($".HasMany(e => e.{join.LeftNavigationName})")
+         .Line($".WithMany(e => e.{join.RightNavigationName})")
+         .Line(".UsingEntity(")
+         .Indent()
+         .Line($"\"{join.TableName}\",")
+         .Line($"r => r.HasOne(typeof({join.RightEntityName})).WithMany().HasForeignKey(\"{join.RightKeyName}\").OnDelete(DeleteBehavior.Cascade),")
+         .Line($"l => l.HasOne(typeof({join.LeftEntityName})).WithMany().HasForeignKey(\"{join.LeftKeyName}\").OnDelete(DeleteBehavior.Cascade),")
+         .Line("j =>")
+         .OpenBlock()
+         .Line($"j.ToTable(\"{join.TableName}\");")
+         .Line($"j.HasKey(\"{join.LeftKeyName}\", \"{join.RightKeyName}\");")
+         .CloseBlock("});")
+         .Unindent()
+         .Unindent();
     }
 }

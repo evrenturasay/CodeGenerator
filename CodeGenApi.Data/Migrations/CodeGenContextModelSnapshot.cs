@@ -152,6 +152,12 @@ namespace CodeGenApi.Data.Migrations
                         .HasColumnType("integer")
                         .HasColumnName("projectid");
 
+                    b.Property<string>("RELATIONTYPE")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("relationtype");
+
                     b.HasKey("ID")
                         .HasName("pk_relation_definition");
 

@@ -59,7 +59,9 @@ public partial class DatabaseIntegrationService : IDatabaseIntegrationService
 
         var model = _modelBuilder.Build(project);
         var script = _sqlSchemaGenerator.GenerateScript(model);
-        var tables = model.Entities.Select(e => e.PluralName).ToList();
+        var tables = model.Entities.Select(e => e.PluralName)
+            .Concat(model.JoinTables.Select(j => j.TableName))
+            .ToList();
 
         try
         {

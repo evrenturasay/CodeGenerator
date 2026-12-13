@@ -149,7 +149,8 @@ export function FieldsPage() {
     }
 
     // Id ve ilişkiden gelen FK alanları otomatik eklenir; burada sadece bilgi olarak gösterilir.
-    const foreignKeys = relations.filter(r => r.dependentEntityId === entityId);
+    // Çoka-çok ilişkiler varlığa kolon eklemez (bağlantı ara tablodadır); yalnızca 1-N ve 1-1 yabancı anahtar ekler.
+    const foreignKeys = relations.filter(r => r.dependentEntityId === entityId && r.relationType !== "ManyToMany");
 
     return (
         <>
@@ -261,7 +262,7 @@ export function FieldsPage() {
                                             <td><span className="type-chip">Int</span></td>
                                             <td className="text-center"><Check value /></td>
                                             <td></td>
-                                            <td className="text-center"><Check value={false} /></td>
+                                            <td className="text-center"><Check value={r.relationType === "OneToOne"} /></td>
                                             <td className="text-end"><span className="tag sky">FK → {r.principalEntityName}</span></td>
                                         </tr>
                                     ))}

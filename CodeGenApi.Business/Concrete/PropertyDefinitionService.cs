@@ -107,8 +107,10 @@ public class PropertyDefinitionService : IPropertyDefinitionService
         var asPrincipal = await _relationRepository.GetByPrincipalEntityIdAsync(entity.ID);
 
         var relationMemberNames = asDependent
-            .SelectMany(r => new[] { _naming.ToForeignKeyName(r.PRINCIPALENTITY!.NAME), r.PRINCIPALENTITY.NAME })
-            .Concat(asPrincipal.Select(r => _naming.Pluralize(r.DEPENDENTENTITY!.NAME)));
+            .SelectMany(r => _naming.GetRelationMemberNames(
+                r.RELATIONTYPE, r.PRINCIPALENTITY!.NAME, r.DEPENDENTENTITY!.NAME, principalSide: false))
+            .Concat(asPrincipal.SelectMany(r => _naming.GetRelationMemberNames(
+                r.RELATIONTYPE, r.PRINCIPALENTITY!.NAME, r.DEPENDENTENTITY!.NAME, principalSide: true)));
 
         if (relationMemberNames.Contains(name, StringComparer.OrdinalIgnoreCase))
         {

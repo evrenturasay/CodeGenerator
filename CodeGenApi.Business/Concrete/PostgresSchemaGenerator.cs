@@ -34,14 +34,35 @@ public class PostgresSchemaGenerator : ISqlSchemaGenerator
             WriteTable(w, entity);
         }
 
+        foreach (var joinTable in model.JoinTables)
+        {
+            w.Line();
+            WriteJoinTable(w, joinTable);
+        }
+
         foreach (var entity in model.Entities)
         {
             WriteIndexes(w, entity);
         }
 
+        foreach (var joinTable in model.JoinTables)
+        {
+            // Birincil anahtar (LeftKey, RightKey) ilk kolonu zaten kapsar; EF Core ikinci kolon için indeks ister.
+            WriteIndex(w, joinTable.TableName, joinTable.RightKeyName, unique: false);
+        }
+
         foreach (var entity in model.Entities)
         {
-            WriteForeignKeys(w, entity);
+            foreach (var foreignKey in entity.ForeignKeys)
+            {
+                WriteForeignKey(w, entity.PluralName, foreignKey.PrincipalPluralName, foreignKey.PropertyName);
+            }
+        }
+
+        foreach (var joinTable in model.JoinTables)
+        {
+            WriteForeignKey(w, joinTable.TableName, joinTable.LeftPluralName, joinTable.LeftKeyName);
+            WriteForeignKey(w, joinTable.TableName, joinTable.RightPluralName, joinTable.RightKeyName);
         }
 
         return w.ToString();
@@ -70,44 +91,57 @@ public class PostgresSchemaGenerator : ISqlSchemaGenerator
          .Line(");");
     }
 
+    /// <summary>Çoka-çok ara tablosu: iki yabancı anahtar kolonu ve ikisinden oluşan birincil anahtar.</summary>
+    private static void WriteJoinTable(CodeWriter w, JoinTableModel join)
+    {
+        w.Line($"CREATE TABLE IF NOT EXISTS \"{join.TableName}\" (")
+         .Indent()
+         .Line($"\"{join.LeftKeyName}\" integer NOT NULL,")
+         .Line($"\"{join.RightKeyName}\" integer NOT NULL,")
+         .Line($"CONSTRAINT {Quote($"PK_{join.TableName}")} PRIMARY KEY (\"{join.LeftKeyName}\", \"{join.RightKeyName}\")")
+         .Unindent()
+         .Line(");");
+    }
+
     private static void WriteIndexes(CodeWriter w, EntityModel entity)
     {
         foreach (var property in entity.Properties.Where(p => p.IsUnique))
         {
-            w.Line()
-             .Line($"CREATE UNIQUE INDEX IF NOT EXISTS {Quote($"IX_{entity.PluralName}_{property.Name}")} " +
-                   $"ON \"{entity.PluralName}\" (\"{property.Name}\");");
+            WriteIndex(w, entity.PluralName, property.Name, unique: true);
         }
 
+        // Bire-birde yabancı anahtar benzersizdir; böylece bir kayda en fazla bir kayıt bağlanabilir.
         foreach (var foreignKey in entity.ForeignKeys)
         {
-            w.Line()
-             .Line($"CREATE INDEX IF NOT EXISTS {Quote($"IX_{entity.PluralName}_{foreignKey.PropertyName}")} " +
-                   $"ON \"{entity.PluralName}\" (\"{foreignKey.PropertyName}\");");
+            WriteIndex(w, entity.PluralName, foreignKey.PropertyName, unique: foreignKey.IsOneToOne);
         }
     }
 
-    private static void WriteForeignKeys(CodeWriter w, EntityModel entity)
+    private static void WriteIndex(CodeWriter w, string table, string column, bool unique)
     {
-        foreach (var foreignKey in entity.ForeignKeys)
-        {
-            var constraint = Truncate($"FK_{entity.PluralName}_{foreignKey.PrincipalPluralName}_{foreignKey.PropertyName}");
+        w.Line()
+         .Line($"CREATE {(unique ? "UNIQUE " : string.Empty)}INDEX IF NOT EXISTS {Quote($"IX_{table}_{column}")} " +
+               $"ON \"{table}\" (\"{column}\");");
+    }
 
-            w.Line()
-             .Line("DO $$")
-             .Line("BEGIN")
-             .Indent()
-             .Line($"IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '{constraint}') THEN")
-             .Indent()
-             .Line($"ALTER TABLE \"{entity.PluralName}\" ADD CONSTRAINT \"{constraint}\"")
-             .Indent()
-             .Line($"FOREIGN KEY (\"{foreignKey.PropertyName}\") REFERENCES \"{foreignKey.PrincipalPluralName}\" (\"Id\") ON DELETE CASCADE;")
-             .Unindent()
-             .Unindent()
-             .Line("END IF;")
-             .Unindent()
-             .Line("END $$;");
-        }
+    private static void WriteForeignKey(CodeWriter w, string table, string principalTable, string column)
+    {
+        var constraint = Truncate($"FK_{table}_{principalTable}_{column}");
+
+        w.Line()
+         .Line("DO $$")
+         .Line("BEGIN")
+         .Indent()
+         .Line($"IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = '{constraint}') THEN")
+         .Indent()
+         .Line($"ALTER TABLE \"{table}\" ADD CONSTRAINT \"{constraint}\"")
+         .Indent()
+         .Line($"FOREIGN KEY (\"{column}\") REFERENCES \"{principalTable}\" (\"Id\") ON DELETE CASCADE;")
+         .Unindent()
+         .Unindent()
+         .Line("END IF;")
+         .Unindent()
+         .Line("END $$;");
     }
 
     private static string Quote(string identifier) => $"\"{Truncate(identifier)}\"";

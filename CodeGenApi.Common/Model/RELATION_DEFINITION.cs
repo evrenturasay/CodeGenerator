@@ -1,10 +1,11 @@
 using System.ComponentModel.DataAnnotations;
+using CodeGenApi.Common.Enum;
 
 namespace CodeGenApi.Common.Model;
 
 /// <summary>
-/// İki varlık arasındaki bire-çok ilişki.
-/// Principal "bir" taraf, Dependent "çok" taraftır; yabancı anahtar Dependent tarafa eklenir.
+/// İki varlık arasındaki ilişki (bire-çok, bire-bir veya çoka-çok).
+/// Bire-çok ve bire-birde yabancı anahtar Dependent tarafa eklenir; çoka-çokta ara tablo oluşturulur.
 /// </summary>
 public class RELATION_DEFINITION
 {
@@ -12,6 +13,8 @@ public class RELATION_DEFINITION
     public int ID { get; set; }
 
     public int PROJECTID { get; set; }
+
+    public RelationType RELATIONTYPE { get; set; } = RelationType.OneToMany;
 
     public PROJECT? PROJECT { get; set; }
 

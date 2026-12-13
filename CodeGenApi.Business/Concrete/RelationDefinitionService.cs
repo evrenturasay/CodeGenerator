@@ -3,6 +3,7 @@ using CodeGenApi.Common.Exceptions;
 using CodeGenApi.Business.Interfaces;
 using CodeGenApi.DataAccess.Interfaces;
 using CodeGenApi.Common.Model;
+using CodeGenApi.Common.Enum;
 
 namespace CodeGenApi.Business.Concrete;
 
@@ -39,6 +40,11 @@ public class RelationDefinitionService : IRelationDefinitionService
     {
         await EnsureProjectExistsAsync(projectId);
 
+        if (!Enum.IsDefined(request.RelationType))
+        {
+            throw new BusinessValidationException("Unknown relationship type.");
+        }
+
         var principal = await GetEntityInProjectAsync(request.PrincipalEntityId, projectId);
         var dependent = await GetEntityInProjectAsync(request.DependentEntityId, projectId);
 
@@ -47,16 +53,13 @@ public class RelationDefinitionService : IRelationDefinitionService
             throw new BusinessValidationException("An entity cannot be related to itself.");
         }
 
-        if (await _relationRepository.ExistsAsync(principal.ID, dependent.ID))
-        {
-            throw new ConflictException($"A relationship from '{principal.NAME}' to '{dependent.NAME}' already exists.");
-        }
-
-        await EnsureNoNameClashAsync(principal, dependent);
+        await EnsureNoConflictingRelationAsync(principal, dependent, request.RelationType);
+        await EnsureNoNameClashAsync(principal, dependent, request.RelationType);
 
         var relation = new RELATION_DEFINITION
         {
             PROJECTID = projectId,
+            RELATIONTYPE = request.RelationType,
             PRINCIPALENTITYID = principal.ID,
             PRINCIPALENTITY = principal,
             DEPENDENTENTITYID = dependent.ID,
@@ -76,26 +79,45 @@ public class RelationDefinitionService : IRelationDefinitionService
     }
 
     /// <summary>
-    /// "Çok" tarafa eklenecek yabancı anahtar ve navigation, "bir" tarafa eklenecek koleksiyon
-    /// mevcut alan adlarıyla çakışmamalı.
+    /// Aynı yönde ikinci bir ilişki kurulamaz. Bire-bir veya çoka-çok ilişkisi olan iki varlık arasına
+    /// (hangi yönde olursa olsun) başka bir ilişki eklenemez; aksi halde üretilen navigation'lar çakışır.
     /// </summary>
-    private async Task EnsureNoNameClashAsync(ENTITY_DEFINITION principal, ENTITY_DEFINITION dependent)
+    private async Task EnsureNoConflictingRelationAsync(
+        ENTITY_DEFINITION principal, ENTITY_DEFINITION dependent, RelationType relationType)
     {
-        var foreignKeyName = _naming.ToForeignKeyName(principal.NAME);
+        var existing = await _relationRepository.GetBetweenAsync(principal.ID, dependent.ID);
 
-        if (await _propertyRepository.NameExistsAsync(dependent.ID, foreignKeyName) ||
-            await _propertyRepository.NameExistsAsync(dependent.ID, principal.NAME))
+        if (existing.Any(r => r.PRINCIPALENTITYID == principal.ID))
         {
-            throw new BusinessValidationException(
-                $"'{dependent.NAME}' already has a field named '{foreignKeyName}' or '{principal.NAME}'. Rename that field first.");
+            throw new ConflictException($"A relationship from '{principal.NAME}' to '{dependent.NAME}' already exists.");
         }
 
-        var collectionName = _naming.Pluralize(dependent.NAME);
-
-        if (await _propertyRepository.NameExistsAsync(principal.ID, collectionName))
+        if (existing.Count > 0 &&
+            (relationType != RelationType.OneToMany || existing.Any(r => r.RELATIONTYPE != RelationType.OneToMany)))
         {
-            throw new BusinessValidationException(
-                $"'{principal.NAME}' already has a field named '{collectionName}'. Rename that field first.");
+            throw new ConflictException(
+                $"'{principal.NAME}' and '{dependent.NAME}' are already related. Delete that relationship first.");
+        }
+    }
+
+    /// <summary>
+    /// İlişkinin iki tarafa ekleyeceği üyeler (yabancı anahtar, navigation, koleksiyon) mevcut alan adlarıyla çakışmamalı.
+    /// </summary>
+    private async Task EnsureNoNameClashAsync(
+        ENTITY_DEFINITION principal, ENTITY_DEFINITION dependent, RelationType relationType)
+    {
+        foreach (var (entity, principalSide) in new[] { (principal, true), (dependent, false) })
+        {
+            var memberNames = _naming.GetRelationMemberNames(relationType, principal.NAME, dependent.NAME, principalSide);
+
+            foreach (var memberName in memberNames)
+            {
+                if (await _propertyRepository.NameExistsAsync(entity.ID, memberName))
+                {
+                    throw new BusinessValidationException(
+                        $"'{entity.NAME}' already has a field named '{memberName}'. Rename that field first.");
+                }
+            }
         }
     }
 
@@ -120,12 +142,21 @@ public class RelationDefinitionService : IRelationDefinitionService
         }
     }
 
-    private RelationDefinitionDto ToDto(RELATION_DEFINITION relation) =>
-        new(relation.ID,
+    private RelationDefinitionDto ToDto(RELATION_DEFINITION relation)
+    {
+        var principalName = relation.PRINCIPALENTITY!.NAME;
+        var dependentName = relation.DEPENDENTENTITY!.NAME;
+        var isManyToMany = relation.RELATIONTYPE == RelationType.ManyToMany;
+
+        return new RelationDefinitionDto(
+            relation.ID,
             relation.PROJECTID,
+            relation.RELATIONTYPE,
             relation.PRINCIPALENTITYID,
-            relation.PRINCIPALENTITY!.NAME,
+            principalName,
             relation.DEPENDENTENTITYID,
-            relation.DEPENDENTENTITY!.NAME,
-            _naming.ToForeignKeyName(relation.PRINCIPALENTITY.NAME));
+            dependentName,
+            isManyToMany ? null : _naming.ToForeignKeyName(principalName),
+            isManyToMany ? _naming.ToJoinTableName(principalName, dependentName) : null);
+    }
 }

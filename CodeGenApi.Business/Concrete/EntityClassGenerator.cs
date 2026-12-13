@@ -47,6 +47,20 @@ public class EntityClassGenerator : IEntityClassGenerator
              .Line($"public List<{collection.DependentEntityName}> {collection.DependentPluralName} {{ get; set; }} = new();");
         }
 
+        // Bire-bir: yabancı anahtarı olmayan taraftaki tekil navigation (örn. User.Profile).
+        foreach (var reference in entity.References)
+        {
+            w.Line()
+             .Line($"public {reference.DependentEntityName}? {reference.DependentEntityName} {{ get; set; }}");
+        }
+
+        // Çoka-çok: karşı tarafın koleksiyonu (örn. Student.Courses); bağlantı ara tabloda tutulur.
+        foreach (var navigation in entity.ManyToManyNavigations)
+        {
+            w.Line()
+             .Line($"public List<{navigation.TargetEntityName}> {navigation.PropertyName} {{ get; set; }} = new();");
+        }
+
         w.CloseBlock();
 
         return new GeneratedFile($"Entities/{entity.Name}.cs", w.ToString());
