@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+
+    <!-- React ön yüzünün klasörü (CodeGenApi.Client) -->
+    <ClientRoot>..\CodeGenApi.Client\</ClientRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15">
+      <PrivateAssets>all</PrivateAssets>
+      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
+    </PackageReference>
+    <PackageReference Include="Swashbuckle.AspNetCore" Version="11.0.1" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\CodeGenApi.Business\CodeGenApi.Business.csproj" />
+    <ProjectReference Include="..\CodeGenApi.DataAccess\CodeGenApi.DataAccess.csproj" />
+    <ProjectReference Include="..\CodeGenApi.Data\CodeGenApi.Data.csproj" />
+  </ItemGroup>
+
+  <!-- İlk derlemede React paketleri (node_modules) yoksa npm install çalıştırılır. -->
+  <Target Name="EnsureClientPackages" BeforeTargets="Build" Condition=" '$(Configuration)' == 'Debug' And !Exists('$(ClientRoot)node_modules') ">
+    <Exec Command="where node &gt;nul 2&gt;nul" IgnoreExitCode="true" StandardOutputImportance="low">
+      <Output TaskParameter="ExitCode" PropertyName="NodeExitCode" />
+    </Exec>
+    <Warning Condition="'$(NodeExitCode)' != '0'" Text="Node.js is not installed. Install the LTS version from https://nodejs.org to run the React client (CodeGenApi.Client)." />
+    <Message Condition="'$(NodeExitCode)' == '0'" Importance="high" Text="Installing React client packages (npm install)..." />
+    <Exec Condition="'$(NodeExitCode)' == '0'" WorkingDirectory="$(ClientRoot)" Command="npm install" />
+  </Target>
+
+</Project>

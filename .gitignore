@@ -1,0 +1,17 @@
+# .NET derleme çıktıları
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# React / Node
+node_modules/
+dist/
+
+# Diğer
+*.log
+.DS_Store
+Thumbs.db

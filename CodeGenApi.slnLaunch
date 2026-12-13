@@ -1,0 +1,15 @@
+[
+  {
+    "Name": "API + React",
+    "Projects": [
+      {
+        "Path": "CodeGenApi\\CodeGenApi.csproj",
+        "Action": "Start"
+      },
+      {
+        "Path": "CodeGenApi.Client\\CodeGenApi.Client.esproj",
+        "Action": "Start"
+      }
+    ]
+  }
+]
