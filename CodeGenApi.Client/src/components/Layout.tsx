@@ -3,6 +3,7 @@ import { Link, NavLink, Outlet, useLocation, useMatch } from "react-router";
 import { projectsApi } from "../api/projectsApi";
 import { errorMessage } from "../api/http";
 import { ProjectContext } from "../context/ProjectContext";
+import { ThemeToggle } from "./ThemeToggle";
 import type { ProjectDto } from "../types/dto";
 
 // Proje adımları: menüde numaralı gösterilir, proje seçilmeden pasiftir.
@@ -108,6 +109,7 @@ export function Layout() {
                             <a className="topbar-link" href="/swagger" target="_blank" rel="noreferrer">
                                 <i className="bi bi-journal-code"></i> API Docs
                             </a>
+                            <ThemeToggle />
                             <span className="version-chip">v1.0</span>
                         </div>
                     </header>

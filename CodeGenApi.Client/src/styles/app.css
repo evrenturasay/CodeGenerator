@@ -1367,3 +1367,195 @@ h1, h2, h3, .modal-title, .stat .value, .sidebar .brand strong {
     background: #17153a;
     border: 1px solid #2d2a5e;
 }
+
+/* Tema düğmesi */
+.theme-toggle {
+    font-size: 1rem;
+}
+
+/* =====================================================================
+   Koyu tema: <html data-bs-theme="dark"> iken geçerlidir (ThemeToggle).
+   Bootstrap 5.3 kendi bileşenlerini koyulaştırır; burada uygulamanın
+   kendi renkleri ve açık zemine göre seçilmiş sabit renkler ayarlanır.
+   ===================================================================== */
+[data-bs-theme="dark"] {
+    --app-bg: #0b0c18;
+    --app-surface: #14152b;
+    --app-border: #262848;
+    --app-text: #e6e7f2;
+    --app-muted: #9a9db8;
+    --app-primary: #8b7dff;
+    --app-primary-soft: rgba(124, 108, 255, .16);
+    --app-shadow: 0 1px 2px rgba(0, 0, 0, .3);
+    --bs-primary-rgb: 139, 125, 255;
+    --bs-body-bg: var(--app-bg);
+    --bs-body-color: var(--app-text);
+    --bs-border-color: var(--app-border);
+    --bs-secondary-color: var(--app-muted);
+    --bs-tertiary-bg: #1b1d38;
+    color-scheme: dark;
+}
+
+[data-bs-theme="dark"] body {
+    background:
+        radial-gradient(1200px 400px at 85% -120px, rgba(168, 85, 247, .12), transparent 60%),
+        radial-gradient(900px 300px at 20% -100px, rgba(124, 108, 255, .12), transparent 60%),
+        var(--app-bg);
+    background-attachment: fixed;
+}
+
+[data-bs-theme="dark"] .topbar {
+    background: rgba(11, 12, 24, .8);
+}
+
+/* Butonlar ve form alanları */
+[data-bs-theme="dark"] .btn-light {
+    --bs-btn-bg: #1b1d38;
+    --bs-btn-color: var(--app-text);
+    --bs-btn-border-color: var(--app-border);
+    --bs-btn-hover-bg: #23264a;
+    --bs-btn-hover-color: #fff;
+    --bs-btn-hover-border-color: #34376a;
+    --bs-btn-active-bg: #23264a;
+    --bs-btn-active-color: #fff;
+}
+
+[data-bs-theme="dark"] .btn-outline-primary {
+    --bs-btn-border-color: #3b3780;
+}
+
+[data-bs-theme="dark"] .btn-icon:hover {
+    background: rgba(255, 255, 255, .06);
+}
+
+[data-bs-theme="dark"] .btn-icon.danger:hover {
+    background: rgba(240, 68, 56, .14);
+    color: #f87171;
+}
+
+[data-bs-theme="dark"] .form-control,
+[data-bs-theme="dark"] .form-select {
+    background-color: #101123;
+    border-color: #2c2f55;
+}
+
+[data-bs-theme="dark"] .form-control:disabled,
+[data-bs-theme="dark"] .form-select:disabled {
+    background-color: #181a33;
+}
+
+[data-bs-theme="dark"] .input-group-text,
+[data-bs-theme="dark"] .input-group-text.bg-white {
+    background-color: #181a33 !important;
+    border-color: #2c2f55;
+}
+
+[data-bs-theme="dark"] .modal-content,
+[data-bs-theme="dark"] .dropdown-menu {
+    background-color: var(--app-surface);
+    border: 1px solid var(--app-border);
+}
+
+/* Paneller, kartlar, tablolar */
+[data-bs-theme="dark"] .panel,
+[data-bs-theme="dark"] .project-card {
+    border-color: var(--app-border);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px -12px rgba(0, 0, 0, .6);
+}
+
+[data-bs-theme="dark"] .project-card:hover {
+    border-color: #3b3780;
+}
+
+[data-bs-theme="dark"] .project-card .foot,
+[data-bs-theme="dark"] .info-list li + li {
+    border-color: var(--app-border);
+}
+
+[data-bs-theme="dark"] .new-project-card {
+    border-color: #2f3258;
+}
+
+[data-bs-theme="dark"] .app-table {
+    --bs-table-bg: transparent;
+    --bs-table-color: var(--app-text);
+}
+
+[data-bs-theme="dark"] .app-table thead th {
+    background: rgba(255, 255, 255, .03);
+}
+
+[data-bs-theme="dark"] .app-table tbody td {
+    border-color: var(--app-border);
+}
+
+[data-bs-theme="dark"] .app-table tbody tr:hover td {
+    background: rgba(124, 108, 255, .07);
+}
+
+[data-bs-theme="dark"] .app-table .row-auto td {
+    background: rgba(255, 255, 255, .02);
+}
+
+[data-bs-theme="dark"] .entity-list .item:hover,
+[data-bs-theme="dark"] .file-tree .file:hover {
+    background: rgba(255, 255, 255, .05);
+}
+
+[data-bs-theme="dark"] .relation-visual .entity-pill {
+    background: rgba(255, 255, 255, .04);
+}
+
+[data-bs-theme="dark"] .relation-visual .line::before,
+[data-bs-theme="dark"] .relation-visual .line::after {
+    background: #3d4066;
+}
+
+[data-bs-theme="dark"] .empty-state i,
+[data-bs-theme="dark"] .check-no,
+[data-bs-theme="dark"] .readiness li i {
+    color: #4a4d70;
+}
+
+/* Rozetler ve küçük göstergeler */
+[data-bs-theme="dark"] .tag { background: rgba(255, 255, 255, .07); color: #c3c6dc; }
+[data-bs-theme="dark"] .tag.primary { background: var(--app-primary-soft); color: #b4abff; }
+[data-bs-theme="dark"] .tag.green { background: rgba(16, 185, 129, .14); color: #4ade80; }
+[data-bs-theme="dark"] .tag.amber { background: rgba(245, 158, 11, .14); color: #fbbf24; }
+[data-bs-theme="dark"] .tag.sky { background: rgba(59, 130, 246, .16); color: #7cb4ff; }
+
+[data-bs-theme="dark"] .type-chip {
+    background: rgba(167, 139, 250, .14);
+    color: #c4b5fd;
+}
+
+[data-bs-theme="dark"] .stat .icon { color: #a99dff; }
+[data-bs-theme="dark"] .stat .icon.pink { color: #f472b6; }
+[data-bs-theme="dark"] .stat .icon.cyan { color: #22d3ee; }
+[data-bs-theme="dark"] .stat .icon.green { color: #34d399; }
+
+[data-bs-theme="dark"] .readiness {
+    background: rgba(255, 255, 255, .03);
+    border-color: var(--app-border);
+}
+
+[data-bs-theme="dark"] .readiness-bar {
+    background: #23254a;
+}
+
+[data-bs-theme="dark"] .readiness li.ok i {
+    color: #34d399;
+}
+
+/* Sonuç ve onay kutuları */
+[data-bs-theme="dark"] .result-box.success { background: rgba(16, 185, 129, .12); color: #6ee7b7; }
+[data-bs-theme="dark"] .result-box.error { background: rgba(240, 68, 56, .12); color: #fca5a5; }
+
+[data-bs-theme="dark"] .confirm-icon {
+    background: rgba(240, 68, 56, .14);
+    color: #f87171;
+}
+
+[data-bs-theme="dark"] .code-view {
+    background: #090a17;
+}
