@@ -12,6 +12,10 @@ export interface ProjectDto {
     createdAt: string;
     entityCount: number;
     databaseName: string;
+    propertyCount: number;
+    relationCount: number;
+    // Hiç alanı olmayan varlık sayısı (hazırlık kontrolü için).
+    emptyEntityCount: number;
 }
 
 export interface CreateProjectRequest {

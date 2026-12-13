@@ -184,6 +184,7 @@ code, .font-mono {
 .sidebar .brand small {
     font-size: .72rem;
     color: var(--app-sidebar-text);
+    white-space: nowrap;
 }
 
 .sidebar .nav-section {
@@ -942,11 +943,16 @@ h1, h2, h3, .modal-title, .stat .value, .sidebar .brand strong {
     border-right: 1px solid #1c1e36;
 }
 
+/* Şeffaf logo: kutu ve gölge yok, sadece hafif mor parlama. */
 .sidebar .brand .logo {
-    width: 40px;
-    height: 40px;
-    border-radius: 11px;
-    box-shadow: 0 6px 18px rgba(124, 108, 255, .45);
+    width: 64px;
+    height: auto;
+    flex-shrink: 0;
+    margin-right: -.2rem;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    filter: drop-shadow(0 0 10px rgba(124, 108, 255, .35));
 }
 
 .sidebar .brand strong {
@@ -1218,6 +1224,90 @@ h1, h2, h3, .modal-title, .stat .value, .sidebar .brand strong {
 .stat .icon.cyan {
     background: linear-gradient(135deg, rgba(6, 182, 212, .14), rgba(124, 108, 255, .14));
     color: #0891b2;
+}
+
+.stat .icon.green {
+    background: linear-gradient(135deg, rgba(16, 185, 129, .14), rgba(6, 182, 212, .14));
+    color: #059669;
+}
+
+/* Proje kartı: hazırlık kontrol listesi */
+.readiness {
+    background: #fafaff;
+    border: 1px solid #efeef8;
+    border-radius: 10px;
+    padding: .6rem .75rem;
+    font-size: .78rem;
+}
+
+.readiness-head {
+    display: flex;
+    justify-content: space-between;
+    font-weight: 600;
+    margin-bottom: .35rem;
+}
+
+.readiness-bar {
+    height: 6px;
+    border-radius: 99px;
+    background: #ebe9f6;
+    overflow: hidden;
+    margin-bottom: .45rem;
+}
+
+.readiness-bar > div {
+    height: 100%;
+    border-radius: 99px;
+    background: var(--brand-gradient);
+    transition: width .3s;
+}
+
+.readiness-bar > div.ready {
+    background: linear-gradient(90deg, #10b981, #06b6d4);
+}
+
+.readiness ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: .15rem;
+}
+
+.readiness li {
+    color: var(--app-muted);
+    display: flex;
+    align-items: center;
+    gap: .4rem;
+}
+
+.readiness li i {
+    color: #c5c8d4;
+}
+
+.readiness li.ok {
+    color: var(--app-text);
+}
+
+.readiness li.ok i {
+    color: #10b981;
+}
+
+/* Kod önizleme istatistikleri */
+.code-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: .5rem;
+    margin-bottom: 1rem;
+}
+
+.code-stats .tag {
+    font-size: .8rem;
+    padding: .35rem .7rem;
+}
+
+.code-stats .tag b {
+    font-weight: 700;
 }
 
 /* Proje kartları */

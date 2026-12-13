@@ -16,9 +16,13 @@ public class ProjectRepository : IProjectRepository
 
     public Task<List<PROJECT>> GetAllAsync()
     {
+        // Proje kartlarındaki istatistikler (alan, ilişki sayısı) için varlıklar, alanlar ve ilişkiler de yüklenir.
         return _context.PROJECT
-            .Include(p => p.ENTITIES)
+            .Include(p => p.ENTITIES).ThenInclude(e => e.PROPERTIES)
+            .Include(p => p.RELATIONS)
             .OrderBy(p => p.NAME)
+            .AsSplitQuery()
+            .AsNoTracking()
             .ToListAsync();
     }
 

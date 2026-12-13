@@ -24,6 +24,41 @@ const flowSteps = [
     ["boxes", "Entities"], ["list-columns", "Fields"], ["diagram-3", "Relationships"], ["code-slash", "Code"], ["database", "Database"]
 ];
 
+function plural(count: number, one: string, many: string) {
+    return `${count} ${count === 1 ? one : many}`;
+}
+
+// Projenin kod üretimine hazır olup olmadığını gösteren kontrol listesi.
+// İlişki yalnızca birden fazla varlık varsa beklenir; tek varlıklı bir projede gerekmez.
+function Readiness({ project: p }: { project: ProjectDto }) {
+    const checks = [
+        { ok: p.entityCount > 0, text: "Has entities" },
+        { ok: p.entityCount > 0 && p.emptyEntityCount === 0,
+          text: p.emptyEntityCount > 0 ? `${plural(p.emptyEntityCount, "entity has", "entities have")} no fields` : "Every entity has fields" },
+        ...(p.entityCount > 1 ? [{ ok: p.relationCount > 0, text: "Relationships defined" }] : [])
+    ];
+    const done = checks.filter(c => c.ok).length;
+    const percent = Math.round(done / checks.length * 100);
+    const ready = done === checks.length;
+
+    return (
+        <div className="readiness">
+            <div className="readiness-head">
+                <span>{ready ? "Ready to generate" : "Readiness"}</span>
+                <span className={ready ? "text-success" : "text-muted"}>{percent}%</span>
+            </div>
+            <div className="readiness-bar"><div className={ready ? "ready" : ""} style={{ width: `${percent}%` }}></div></div>
+            <ul>
+                {checks.map(c => (
+                    <li key={c.text} className={c.ok ? "ok" : ""}>
+                        <i className={`bi bi-${c.ok ? "check-circle-fill" : "circle"}`}></i>{c.text}
+                    </li>
+                ))}
+            </ul>
+        </div>
+    );
+}
+
 export function ProjectsPage() {
     const [projects, setProjects] = useState<ProjectDto[] | null>(null);
     const { alert, showError, clearAlert } = useAlert();
@@ -85,7 +120,13 @@ export function ProjectsPage() {
         }
     }
 
-    const totalEntities = projects?.reduce((sum, p) => sum + p.entityCount, 0);
+    const total = (pick: (p: ProjectDto) => number) => projects?.reduce((sum, p) => sum + pick(p), 0);
+    const summary = [
+        { icon: "folder2-open", color: "", value: projects?.length, label: "Projects" },
+        { icon: "boxes", color: "pink", value: total(p => p.entityCount), label: "Entities" },
+        { icon: "list-columns", color: "cyan", value: total(p => p.propertyCount), label: "Fields" },
+        { icon: "diagram-3", color: "green", value: total(p => p.relationCount), label: "Relationships" }
+    ];
 
     return (
         <>
@@ -105,24 +146,14 @@ export function ProjectsPage() {
             <AlertBox alert={alert} onClose={clearAlert} />
 
             <div className="row g-3 mb-4">
-                <div className="col-md-4">
-                    <div className="panel stat">
-                        <div className="icon"><i className="bi bi-folder2-open"></i></div>
-                        <div><div className="value">{projects?.length ?? "–"}</div><div className="label">Projects</div></div>
+                {summary.map(s => (
+                    <div className="col-6 col-lg-3" key={s.label}>
+                        <div className="panel stat">
+                            <div className={`icon ${s.color}`}><i className={`bi bi-${s.icon}`}></i></div>
+                            <div><div className="value">{s.value ?? "–"}</div><div className="label">{s.label}</div></div>
+                        </div>
                     </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="panel stat">
-                        <div className="icon pink"><i className="bi bi-boxes"></i></div>
-                        <div><div className="value">{totalEntities ?? "–"}</div><div className="label">Entities in total</div></div>
-                    </div>
-                </div>
-                <div className="col-md-4">
-                    <div className="panel stat">
-                        <div className="icon cyan"><i className="bi bi-cpu"></i></div>
-                        <div><div className="value">.NET 10</div><div className="label">EF Core · PostgreSQL output</div></div>
-                    </div>
-                </div>
+                ))}
             </div>
 
             <div className="section-title"><h2>Your projects</h2></div>
@@ -149,9 +180,12 @@ export function ProjectsPage() {
                         </div>
                         <p className="desc">{p.description || <span className="fst-italic">No description</span>}</p>
                         <div className="stats">
-                            <span className="tag primary"><i className="bi bi-boxes"></i>{p.entityCount} {p.entityCount === 1 ? "entity" : "entities"}</span>
+                            <span className="tag primary"><i className="bi bi-boxes"></i>{plural(p.entityCount, "entity", "entities")}</span>
+                            <span className="tag sky"><i className="bi bi-list-columns"></i>{plural(p.propertyCount, "field", "fields")}</span>
+                            <span className="tag green"><i className="bi bi-diagram-3"></i>{plural(p.relationCount, "relationship", "relationships")}</span>
                             <span className="tag"><i className="bi bi-database"></i><span className="font-mono">{p.databaseName}</span></span>
                         </div>
+                        <Readiness project={p} />
                         <div className="foot">
                             <Link className="btn btn-sm btn-light" to={`/projects/${p.id}/code`}><i className="bi bi-code-slash me-1"></i>Code</Link>
                             <Link className="btn btn-sm btn-primary" to={`/projects/${p.id}/entities`}>Open <i className="bi bi-arrow-right ms-1"></i></Link>

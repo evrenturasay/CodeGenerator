@@ -71,6 +71,22 @@ export function CodePage() {
 
     const lineCount = files.reduce((sum, f) => sum + f.content.split("\n").length, 0);
 
+    // Üretilen dosyalardan istatistikler: türlere göre dosya sayısı, CRUD uç nokta sayısı ve toplam boyut.
+    const stats = useMemo(() => {
+        const count = (folder: string) => files.filter(f => f.path.startsWith(folder)).length;
+        const controllers = count("Controllers/");
+        const bytes = files.reduce((sum, f) => sum + new Blob([f.content]).size, 0);
+        return [
+            { icon: "file-earmark-code", color: "primary", label: "files", value: files.length },
+            { icon: "text-paragraph", color: "primary", label: "lines", value: lineCount.toLocaleString("en-US") },
+            { icon: "boxes", color: "sky", label: "entities", value: count("Entities/") },
+            { icon: "braces", color: "sky", label: "controllers", value: controllers },
+            // Her controller 5 uç nokta içerir: GET (liste), GET/{id}, POST, PUT/{id}, DELETE/{id}.
+            { icon: "lightning-charge", color: "green", label: "CRUD endpoints", value: controllers * 5 },
+            { icon: "hdd", color: "amber", label: "KB", value: (bytes / 1024).toFixed(1) }
+        ];
+    }, [files, lineCount]);
+
     async function copy() {
         if (!file) return;
         await navigator.clipboard.writeText(file.content);
@@ -90,6 +106,16 @@ export function CodePage() {
                             </a>
                         </>} />
             <AlertBox alert={alert} onClose={clearAlert} />
+
+            {files.length > 0 && (
+                <div className="code-stats">
+                    {stats.map(s => (
+                        <span key={s.label} className={`tag ${s.color}`}>
+                            <i className={`bi bi-${s.icon}`}></i><b>{s.value}</b> {s.label}
+                        </span>
+                    ))}
+                </div>
+            )}
 
             <div className="panel code-layout">
                 <div className="file-tree">

@@ -7,12 +7,12 @@ namespace CodeGenApi.DataAccess.Interfaces;
 /// </summary>
 public interface IProjectRepository
 {
-    /// <summary>Tüm projeleri varlıklarıyla birlikte getirir (varlık sayısı için).</summary>
+    /// <summary>Tüm projeleri varlıkları, alanları ve ilişkileriyle birlikte getirir (proje istatistikleri için).</summary>
     Task<List<PROJECT>> GetAllAsync();
 
     Task<PROJECT?> GetByIdAsync(int id);
 
-    /// <summary>Projeyi varlıkları, alanları ve ilişkileriyle birlikte getirir (kod üretimi için).</summary>
+    /// <summary>Projeyi varlıkları, alanları ve ilişkileriyle birlikte getirir (kod üretimi ve proje istatistikleri için).</summary>
     Task<PROJECT?> GetWithDetailsAsync(int id);
 
     Task<bool> NameExistsAsync(string name, int? excludeId = null);

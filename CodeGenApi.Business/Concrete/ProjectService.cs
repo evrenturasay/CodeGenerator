@@ -28,8 +28,7 @@ public class ProjectService : IProjectService
 
     public async Task<ProjectDto> GetByIdAsync(int id)
     {
-        var project = await GetExistingAsync(id);
-        return ToDto(project);
+        return ToDto(await GetWithDetailsAsync(id));
     }
 
     public async Task<ProjectDto> CreateAsync(CreateProjectRequest request)
@@ -66,7 +65,9 @@ public class ProjectService : IProjectService
         project.DESCRIPTION = description;
 
         await _projectRepository.UpdateAsync(project);
-        return ToDto(project);
+
+        // İstatistikler (alan, ilişki sayısı) için güncel hali ayrıntılarıyla okunur.
+        return ToDto(await GetWithDetailsAsync(id));
     }
 
     public async Task DeleteAsync(int id)
@@ -78,6 +79,12 @@ public class ProjectService : IProjectService
     private async Task<PROJECT> GetExistingAsync(int id)
     {
         return await _projectRepository.GetByIdAsync(id)
+            ?? throw new NotFoundException($"Project {id} was not found.");
+    }
+
+    private async Task<PROJECT> GetWithDetailsAsync(int id)
+    {
+        return await _projectRepository.GetWithDetailsAsync(id)
             ?? throw new NotFoundException($"Project {id} was not found.");
     }
 
@@ -106,5 +113,8 @@ public class ProjectService : IProjectService
 
     private ProjectDto ToDto(PROJECT project) =>
         new(project.ID, project.NAME, project.DESCRIPTION, project.CREATEDAT, project.ENTITIES.Count,
-            _naming.ToDatabaseName(project.NAME));
+            _naming.ToDatabaseName(project.NAME),
+            project.ENTITIES.Sum(e => e.PROPERTIES.Count),
+            project.RELATIONS.Count,
+            project.ENTITIES.Count(e => e.PROPERTIES.Count == 0));
 }

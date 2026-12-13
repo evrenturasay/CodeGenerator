@@ -53,7 +53,7 @@ export function Layout() {
             <div className="app">
                 <aside className="sidebar">
                     <Link className="brand" to="/">
-                        <img className="logo" src="/logo.svg" alt="" />
+                        <img className="logo" src="/logo-light.png" alt="CodeGen Studio" />
                         <span><strong>CodeGen <em>Studio</em></strong><small>Model · Generate · Deploy</small></span>
                     </Link>
 
